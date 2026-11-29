@@ -217,10 +217,6 @@ export function OrbitalHealthcareEcosystem({ sectionRef }: OrbitalHealthcareEcos
       if (cancelled || !sectionRef.current || !stageRef.current) return;
 
       ctx = gsap.context(() => {
-        // Anchor each orb's transform origin at center (-50%, -50%) before setting orbital offset
-        orbRefs.current.forEach((btn) => {
-          if (btn) gsap.set(btn, { xPercent: -50, yPercent: -50 });
-        });
         syncOrbPositions();
 
         const period = window.innerWidth < 640 ? 40 : 28;
@@ -627,9 +623,9 @@ export function OrbitalHealthcareEcosystem({ sectionRef }: OrbitalHealthcareEcos
               style={{
                 width: `${metrics.orb}px`,
                 height: `${metrics.orb}px`,
-                transform: `translate3d(calc(-50% + ${initX}px), calc(-50% + ${initY}px), 0)`,
+                transform: `translate3d(${initX}px, ${initY}px, 0)`,
               }}
-              className={`group absolute top-1/2 left-1/2 z-20 flex cursor-pointer flex-col items-center justify-center rounded-full border p-1.5 text-center shadow-[var(--vh-shadow-card)] transition-[border-color,background-color,box-shadow] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus-ring)] ${
+              className={`group absolute top-1/2 left-1/2 z-20 flex -translate-x-1/2 -translate-y-1/2 cursor-pointer flex-col items-center justify-center rounded-full border p-1.5 text-center shadow-[var(--vh-shadow-card)] transition-[border-color,background-color,box-shadow] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus-ring)] ${
                 isSelected
                   ? 'border-[var(--vh-gold-400)] bg-white shadow-[0_14px_32px_-12px_rgba(14,32,77,0.22)]'
                   : 'border-[var(--vh-teal-400)] bg-[var(--vh-mint-50)] hover:border-[var(--vh-gold-400)] hover:bg-white'
