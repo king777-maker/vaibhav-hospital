@@ -15,7 +15,7 @@ export function ContactPage() {
           Call our hospital desk directly for appointments and location guidance in Kalaburagi.
         </p>
       </div>
-      <ContactLocationSection />
+      <ContactLocationSection compactHeading />
     </div>
   );
 }

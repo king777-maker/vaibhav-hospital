@@ -9,6 +9,10 @@ interface OpeningIntroProps {
   onFinish: () => void;
 }
 
+/**
+ * Brief, nonblocking logo introduction: starts hero choreography early, becomes
+ * pointer-transparent at 0.22s, and unmounts cleanly on completion or click.
+ */
 export function OpeningIntro({ onRevealHero, onFinish }: OpeningIntroProps) {
   const overlayRef = useRef<HTMLDivElement>(null);
   const stemPathRef = useRef<SVGPathElement>(null);
@@ -18,6 +22,11 @@ export function OpeningIntro({ onRevealHero, onFinish }: OpeningIntroProps) {
   const logoWrapRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLParagraphElement>(null);
   const taglineRef = useRef<HTMLParagraphElement>(null);
+  const tlRef = useRef<gsap.core.Timeline | null>(null);
+
+  const dismissNow = () => {
+    tlRef.current?.progress(1);
+  };
 
   useGSAP(
     () => {
@@ -27,8 +36,8 @@ export function OpeningIntro({ onRevealHero, onFinish }: OpeningIntroProps) {
         return;
       }
 
-      gsap.set(logoWrapRef.current, { autoAlpha: 0, scale: 0.9 });
-      gsap.set([titleRef.current, taglineRef.current], { autoAlpha: 0, y: 12 });
+      gsap.set(logoWrapRef.current, { autoAlpha: 0, scale: 0.92 });
+      gsap.set([titleRef.current, taglineRef.current], { autoAlpha: 0, y: 10 });
 
       const tl = gsap.timeline({
         onComplete: () => {
@@ -36,11 +45,12 @@ export function OpeningIntro({ onRevealHero, onFinish }: OpeningIntroProps) {
           onFinish();
         },
       });
+      tlRef.current = tl;
 
       if (stemPathRef.current) {
         tl.to(
           stemPathRef.current,
-          { strokeDashoffset: 0, duration: 0.24, ease: MOTION_TOKENS.ease.inOut },
+          { strokeDashoffset: 0, duration: 0.22, ease: MOTION_TOKENS.ease.inOut },
           0
         );
       }
@@ -48,39 +58,39 @@ export function OpeningIntro({ onRevealHero, onFinish }: OpeningIntroProps) {
       if (leftBranchRef.current && rightBranchRef.current && ringRef.current) {
         tl.to(
           [leftBranchRef.current, rightBranchRef.current, ringRef.current],
-          { strokeDashoffset: 0, duration: 0.28, ease: MOTION_TOKENS.ease.smooth },
-          0.16
+          { strokeDashoffset: 0, duration: 0.26, ease: MOTION_TOKENS.ease.smooth },
+          0.12
         );
       }
 
       tl.to(
         logoWrapRef.current,
-        { autoAlpha: 1, scale: 1, duration: 0.28, ease: MOTION_TOKENS.ease.out },
-        0.14
+        { autoAlpha: 1, scale: 1, duration: 0.26, ease: MOTION_TOKENS.ease.out },
+        0.08
       );
 
       tl.to(
         titleRef.current,
-        { autoAlpha: 1, y: 0, duration: 0.2, ease: MOTION_TOKENS.ease.out },
-        0.24
+        { autoAlpha: 1, y: 0, duration: 0.18, ease: MOTION_TOKENS.ease.out },
+        0.18
       ).to(
         taglineRef.current,
-        { autoAlpha: 1, y: 0, duration: 0.2, ease: MOTION_TOKENS.ease.out },
-        0.28
+        { autoAlpha: 1, y: 0, duration: 0.18, ease: MOTION_TOKENS.ease.out },
+        0.22
       );
 
-      tl.call(onRevealHero, [], 0.2).to(
+      tl.call(onRevealHero, [], 0.16).to(
         overlayRef.current,
         {
           autoAlpha: 0,
-          y: -8,
-          duration: 0.42,
+          y: -10,
+          duration: 0.38,
           ease: MOTION_TOKENS.ease.inOut,
           onStart: () => {
             if (overlayRef.current) overlayRef.current.style.pointerEvents = 'none';
           },
         },
-        0.34
+        0.28
       );
     },
     { scope: overlayRef }
@@ -89,7 +99,8 @@ export function OpeningIntro({ onRevealHero, onFinish }: OpeningIntroProps) {
   return (
     <div
       ref={overlayRef}
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[var(--color-bg-canvas)] px-6"
+      onClick={dismissNow}
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[var(--color-bg-canvas)]/95 px-6 backdrop-blur-xs"
       role="presentation"
     >
       <div className="relative flex flex-col items-center text-center">

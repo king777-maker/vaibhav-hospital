@@ -5,6 +5,7 @@ import { DOCTORS, getServiceBySlug } from '../data/hospital';
 import { MOTION_TOKENS } from '../motion/tokens';
 import { useDeferredScrollMotion } from '../motion/useDeferredAnimation';
 import { Link } from '../router';
+import { DoctorPortrait } from './DoctorPortrait';
 
 export function DoctorsShowcaseSection() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -74,39 +75,12 @@ export function DoctorsShowcaseSection() {
                     isReversed ? 'lg:order-2' : 'lg:order-1'
                   }`}
                 >
-                  <div className="doctor-arch-frame mx-auto max-w-[380px] overflow-hidden pt-3">
-                    <div
-                      aria-hidden="true"
-                      className={`mx-auto mb-1 h-[2px] w-20 rounded-full ${
-                        doc.id === 'shreyanka'
-                          ? 'bg-[var(--vh-teal-400)]'
-                          : 'bg-[var(--vh-gold-400)]'
-                      }`}
-                    />
-                    <picture
-                      className="block w-full"
-                      style={{ aspectRatio: `${doc.imageWidth} / ${doc.imageHeight}` }}
-                    >
-                      <source
-                        srcSet={`${doc.imageAvif480} 600w, ${doc.imageAvif} 1100w`}
-                        sizes="(max-width: 1023px) 90vw, 380px"
-                        type="image/avif"
-                      />
-                      <source
-                        srcSet={`${doc.imageWebp480} 600w, ${doc.imageWebp} 1100w`}
-                        sizes="(max-width: 1023px) 90vw, 380px"
-                        type="image/webp"
-                      />
-                      <img
-                        src={doc.imagePng}
-                        alt={`${doc.name}, ${doc.role}`}
-                        width={doc.imageWidth}
-                        height={doc.imageHeight}
-                        loading="lazy"
-                        className="block h-auto w-full object-cover object-top"
-                      />
-                    </picture>
-                  </div>
+                  <DoctorPortrait
+                    doctor={doc}
+                    sizes="(max-width: 1023px) 90vw, 380px"
+                    lazy
+                    className="max-w-[380px]"
+                  />
                 </div>
 
                 {/* Independent Typographic Profile Column */}

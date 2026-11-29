@@ -1,11 +1,34 @@
+import { useRef } from 'react';
 import { ArrowRightIcon, PhoneIcon } from '@heroicons/react/20/solid';
+import { gsap } from 'gsap';
 import { ServiceIcon } from '../components/ServiceIcon';
 import { getDoctorById, SERVICES } from '../data/hospital';
+import { MOTION_TOKENS } from '../motion/tokens';
+import { useDeferredScrollMotion } from '../motion/useDeferredAnimation';
 import { Link } from '../router';
 
 export function SpecialtiesPage() {
+  const pageRef = useRef<HTMLDivElement>(null);
+
+  useDeferredScrollMotion(pageRef, () => {
+    const rows = gsap.utils.toArray<HTMLElement>('[data-specialty-page-row]', pageRef.current);
+    if (!rows.length) return;
+    gsap.fromTo(
+      rows,
+      { y: MOTION_TOKENS.distance.sm, opacity: 0 },
+      {
+        y: 0,
+        opacity: 1,
+        duration: MOTION_TOKENS.duration.base,
+        stagger: MOTION_TOKENS.stagger.base,
+        ease: MOTION_TOKENS.ease.out,
+        clearProps: 'transform,opacity',
+      }
+    );
+  });
+
   return (
-    <div className="py-12 sm:py-16">
+    <div ref={pageRef} className="py-12 sm:py-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
         <div className="max-w-3xl">
           <p className="text-sm font-medium text-[var(--color-ink-teal-text)]">
@@ -27,6 +50,7 @@ export function SpecialtiesPage() {
             return (
               <article
                 key={service.slug}
+                data-specialty-page-row
                 className="grid grid-cols-1 items-center gap-8 py-10 lg:grid-cols-12"
               >
                 <div className="lg:col-span-6">
@@ -65,7 +89,7 @@ export function SpecialtiesPage() {
                     to={`/specialties/${service.slug}`}
                     className="group inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[var(--btn-primary-bg)] px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-[var(--btn-primary-bg-hover)]"
                   >
-                    <span>Learn More</span>
+                    <span>View {service.title}</span>
                     <ArrowRightIcon
                       className="size-4 transition-transform duration-200 group-hover:translate-x-0.5"
                       aria-hidden="true"

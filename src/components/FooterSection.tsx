@@ -25,7 +25,7 @@ export function FooterSection() {
                   alt="Vaibhav Hospital logo"
                   width={52}
                   height={52}
-                  loading="lazy"
+                  decoding="async"
                   className="h-13 w-13 rounded-full object-contain"
                 />
               </picture>

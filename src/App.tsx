@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { FooterSection } from './components/FooterSection';
@@ -6,28 +6,15 @@ import { Header } from './components/Header';
 import { OpeningIntro } from './components/OpeningIntro';
 import { getServiceBySlug, HOSPITAL_INFO } from './data/hospital';
 import { MOTION_TOKENS, prefersReducedMotion } from './motion/tokens';
+import { AboutPage } from './pages/AboutPage';
+import { AppointmentsPage } from './pages/AppointmentsPage';
+import { ContactPage } from './pages/ContactPage';
+import { DoctorsPage } from './pages/DoctorsPage';
 import { HomePage } from './pages/HomePage';
+import { PrivacyPage } from './pages/PrivacyPage';
+import { ServiceDetailPage } from './pages/ServiceDetailPage';
+import { SpecialtiesPage } from './pages/SpecialtiesPage';
 import { RouterProvider, useRouter } from './router';
-
-const AboutPage = lazy(() => import('./pages/AboutPage').then((m) => ({ default: m.AboutPage })));
-const SpecialtiesPage = lazy(() =>
-  import('./pages/SpecialtiesPage').then((m) => ({ default: m.SpecialtiesPage }))
-);
-const ServiceDetailPage = lazy(() =>
-  import('./pages/ServiceDetailPage').then((m) => ({ default: m.ServiceDetailPage }))
-);
-const DoctorsPage = lazy(() =>
-  import('./pages/DoctorsPage').then((m) => ({ default: m.DoctorsPage }))
-);
-const AppointmentsPage = lazy(() =>
-  import('./pages/AppointmentsPage').then((m) => ({ default: m.AppointmentsPage }))
-);
-const ContactPage = lazy(() =>
-  import('./pages/ContactPage').then((m) => ({ default: m.ContactPage }))
-);
-const PrivacyPage = lazy(() =>
-  import('./pages/PrivacyPage').then((m) => ({ default: m.PrivacyPage }))
-);
 
 const INTRO_SESSION_KEY = 'vh_intro_seen';
 
@@ -130,17 +117,77 @@ function AppShell() {
     () => {
       if (path !== '/' || prefersReducedMotion()) return;
 
+      const headlineLines = gsap.utils.toArray<HTMLElement>('[data-hero-line]', appRef.current);
       const ribbons = gsap.utils.toArray<SVGPathElement>('[data-hero-ribbon]', appRef.current);
+      const depthPlate = appRef.current?.querySelector('[data-hero-depth]');
+      const portraitWrap = appRef.current?.querySelector('[data-hero-portrait]');
+      const horizonBar = appRef.current?.querySelector('[data-hero-horizon]');
       const accents = [
         appRef.current?.querySelector('[data-hero-eyebrow]'),
-        ...gsap.utils.toArray<HTMLElement>('[data-hero-doctor]', appRef.current),
+        appRef.current?.querySelector('[data-hero-copy]'),
+        appRef.current?.querySelector('[data-hero-ctas]'),
         appRef.current?.querySelector('[data-hero-phone]'),
+        ...gsap.utils.toArray<HTMLElement>('[data-hero-doctor]', appRef.current),
       ].filter(Boolean);
 
       const master = gsap.timeline({
         paused: showIntroRef.current,
         defaults: { ease: MOTION_TOKENS.ease.out },
       });
+
+      if (headlineLines.length) {
+        master.fromTo(
+          headlineLines,
+          { yPercent: 28 },
+          {
+            yPercent: 0,
+            duration: MOTION_TOKENS.duration.base,
+            stagger: 0.08,
+            clearProps: 'transform',
+          },
+          0
+        );
+      }
+
+      if (depthPlate) {
+        master.fromTo(
+          depthPlate,
+          { y: 14 },
+          {
+            y: 0,
+            duration: MOTION_TOKENS.duration.base,
+            clearProps: 'transform',
+          },
+          0.02
+        );
+      }
+
+      if (portraitWrap) {
+        master.fromTo(
+          portraitWrap,
+          { y: 10 },
+          {
+            y: 0,
+            duration: MOTION_TOKENS.duration.slow,
+            clearProps: 'transform',
+          },
+          0.04
+        );
+      }
+
+      if (horizonBar) {
+        master.fromTo(
+          horizonBar,
+          { scaleX: 0 },
+          {
+            scaleX: 1,
+            duration: MOTION_TOKENS.duration.slow,
+            ease: MOTION_TOKENS.ease.inOut,
+            clearProps: 'transform',
+          },
+          0.06
+        );
+      }
 
       if (ribbons.length) {
         master.fromTo(
@@ -152,7 +199,7 @@ function AppShell() {
             stagger: 0.08,
             ease: MOTION_TOKENS.ease.inOut,
           },
-          0
+          0.05
         );
       }
 
@@ -166,7 +213,7 @@ function AppShell() {
             stagger: MOTION_TOKENS.stagger.tight,
             clearProps: 'transform',
           },
-          0.06
+          0.08
         );
       }
 
@@ -207,9 +254,7 @@ function AppShell() {
       <Header />
 
       <main ref={mainRef} id="main-content" tabIndex={-1}>
-        <Suspense fallback={<div className="min-h-[60vh]" aria-busy="true" />}>
-          {renderPage()}
-        </Suspense>
+        {renderPage()}
       </main>
 
       <FooterSection />

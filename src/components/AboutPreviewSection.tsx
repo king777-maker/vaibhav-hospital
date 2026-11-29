@@ -99,6 +99,24 @@ export function AboutPreviewSection() {
               strokeWidth="1.4"
               strokeLinecap="round"
             />
+            <path
+              data-about-branch
+              pathLength={1}
+              d="M 170 112 C 154 78, 128 54, 102 32"
+              stroke="#0F766E"
+              strokeOpacity="0.45"
+              strokeWidth="1.3"
+              strokeLinecap="round"
+            />
+            <path
+              data-about-branch
+              pathLength={1}
+              d="M 170 112 C 188 76, 214 52, 238 30"
+              stroke="#C5A45C"
+              strokeOpacity="0.55"
+              strokeWidth="1.3"
+              strokeLinecap="round"
+            />
           </svg>
 
           <div className="absolute flex h-28 w-28 items-center justify-center rounded-full bg-white shadow-[var(--vh-shadow-soft)]">

@@ -1,25 +1,33 @@
 import { ArrowUpRightIcon, MapPinIcon, PhoneIcon } from '@heroicons/react/20/solid';
 import { HOSPITAL_INFO } from '../data/hospital';
 
-export function ContactLocationSection() {
+interface ContactLocationSectionProps {
+  compactHeading?: boolean;
+}
+
+export function ContactLocationSection({ compactHeading = false }: ContactLocationSectionProps) {
   return (
     <section
-      aria-labelledby="location-heading"
+      aria-labelledby={compactHeading ? undefined : 'location-heading'}
       className="border-t border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] py-16 sm:py-20"
     >
       <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-10">
         <div className="lg:col-span-5">
-          <p className="text-sm font-medium text-[var(--color-ink-teal-text)]">
-            Visit &amp; Contact
-          </p>
-          <h2
-            id="location-heading"
-            className="font-display mt-2 text-3xl font-semibold tracking-tight text-[var(--color-ink-primary)] sm:text-[2.2rem]"
-          >
-            Find Vaibhav Hospital in Kalaburagi
-          </h2>
+          {!compactHeading && (
+            <>
+              <p className="text-sm font-medium text-[var(--color-ink-teal-text)]">
+                Visit &amp; Contact
+              </p>
+              <h2
+                id="location-heading"
+                className="font-display mt-2 text-3xl font-semibold tracking-tight text-[var(--color-ink-primary)] sm:text-[2.2rem]"
+              >
+                Find Vaibhav Hospital in Kalaburagi
+              </h2>
+            </>
+          )}
 
-          <dl className="mt-7 space-y-5 border-t border-[var(--color-border-subtle)] pt-6">
+          <dl className={`${compactHeading ? '' : 'mt-7 border-t border-[var(--color-border-subtle)] pt-6 '}space-y-5`}>
             <div>
               <dt className="text-xs font-semibold text-[var(--color-ink-muted)]">Address</dt>
               <dd className="mt-1 text-base leading-relaxed text-[var(--color-ink-primary)]">

@@ -12,7 +12,6 @@
     background-color: var(--color-bg-canvas);
     color: var(--color-ink-primary);
     scroll-behavior: smooth;
-    /* Keep focused elements clear of the sticky header (WCAG 2.4.11) */
     scroll-padding-top: 5.5rem;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -68,7 +67,6 @@
     }
   }
 
-  /* Legacy WebKit fallback scoped so standard scrollbar-color is never suppressed */
   @supports not (scrollbar-color: auto) {
     html {
       scrollbar-width: auto;
@@ -104,29 +102,17 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Organic canopy frame for the authentic doctors portrait */
-.portrait-canopy-frame {
-  border-radius: 42% 42% 24px 24px / 32% 32% 24px 24px;
-  background-color: var(--portrait-frame-bg);
-  border: 1px solid var(--portrait-frame-border);
-  box-shadow: var(--vh-shadow-soft);
+/* Soft architectural radial depth wash for Hero surface */
+.hero-architectural-surface {
+  background-color: var(--color-bg-canvas);
+  background-image: radial-gradient(
+    70% 58% at 76% 36%,
+    rgba(232, 248, 246, 0.72) 0%,
+    rgba(245, 247, 250, 0) 100%
+  );
 }
 
-@media (max-width: 767px) {
-  .portrait-canopy-frame {
-    border-radius: 34% 34% 16px 16px / 26% 26% 16px 16px;
-  }
-}
-
-/* Individual portrait arch for doctor showcase */
-.doctor-arch-frame {
-  border-radius: 48% 48% 16px 16px / 34% 34% 16px 16px;
-  background-color: var(--portrait-frame-bg);
-  border: 1px solid var(--color-border-subtle);
-  box-shadow: var(--vh-shadow-card);
-}
-
-/* Editorial underline hover transition */
+/* Architectural editorial underline hover transition */
 .editorial-link {
   position: relative;
   text-decoration: none;
@@ -152,6 +138,29 @@
   transform-origin: left center;
 }
 
+/* Crisp primary CTA subtle teal underline sweep on hover (high contrast retained) */
+.cta-primary-motion {
+  position: relative;
+  overflow: hidden;
+}
+
+.cta-primary-motion::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 2.5px;
+  background-color: var(--vh-teal-400);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--vh-duration-base) var(--vh-ease-editorial);
+}
+
+.cta-primary-motion:hover::after,
+.cta-primary-motion:focus-visible::after {
+  transform: scaleX(1);
+}
+
 .skip-link {
   position: absolute;
   left: 1rem;
@@ -174,7 +183,8 @@
   html {
     scroll-behavior: auto;
   }
-  .editorial-link::after {
+  .editorial-link::after,
+  .cta-primary-motion::after {
     transition: none;
   }
   ::view-transition-group(*),

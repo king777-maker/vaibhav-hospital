@@ -1,4 +1,5 @@
 import { ArrowLeftIcon, ArrowRightIcon, PhoneIcon } from '@heroicons/react/20/solid';
+import { DoctorPortrait } from '../components/DoctorPortrait';
 import { ServiceIcon } from '../components/ServiceIcon';
 import {
   getDoctorById,
@@ -79,22 +80,16 @@ export function ServiceDetailPage({ service }: { service: ServiceDetail }) {
 
           {/* Lead Consultant Panel */}
           <aside className="lg:col-span-5">
-            <div className="rounded-2xl border border-[var(--color-border-subtle)] bg-white p-6 shadow-[var(--vh-shadow-card)]">
-              <p className="text-xs font-semibold text-[var(--color-ink-teal-text)]">
+            <div className="border-t-2 border-[var(--vh-teal-400)] bg-white p-6 shadow-[var(--vh-shadow-card)] sm:p-7">
+              <p className="text-xs font-semibold tracking-wider text-[var(--color-ink-teal-text)] uppercase">
                 Consultant Specialist
               </p>
-              <div className="doctor-arch-frame mt-4 overflow-hidden pt-2">
-                <picture className="block w-full">
-                  <source srcSet={lead.imageAvif} type="image/avif" />
-                  <source srcSet={lead.imageWebp} type="image/webp" />
-                  <img
-                    src={lead.imagePng}
-                    alt={lead.name}
-                    width={lead.imageWidth}
-                    height={lead.imageHeight}
-                    className="block h-auto w-full object-cover object-top"
-                  />
-                </picture>
+              <div className="mt-4">
+                <DoctorPortrait
+                  doctor={lead}
+                  sizes="(max-width: 1023px) 90vw, 400px"
+                  className="max-w-[360px]"
+                />
               </div>
               <h2 className="font-display mt-5 text-2xl font-semibold text-[var(--color-ink-primary)]">
                 {lead.name}

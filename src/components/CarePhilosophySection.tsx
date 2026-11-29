@@ -85,8 +85,12 @@ export function CarePhilosophySection() {
               <div
                 key={item.stage}
                 data-philosophy-stage
-                className="border-t border-white/15 pt-5 lg:border-t-0 lg:pt-0"
+                className="relative border-t border-white/15 pt-5 lg:border-t-0 lg:pt-0"
               >
+                <span
+                  aria-hidden="true"
+                  className="hidden h-2.5 w-2.5 rounded-full border-2 border-[var(--vh-teal-400)] bg-[var(--vh-navy-950)] lg:absolute lg:-top-[36px] lg:left-0 lg:block"
+                />
                 <p className="text-xs font-semibold text-[var(--vh-gold-400)]">
                   {item.stage}
                 </p>

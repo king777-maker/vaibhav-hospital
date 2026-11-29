@@ -33,8 +33,9 @@ export interface ServiceDetail {
 export const HOSPITAL_INFO = {
   name: 'Vaibhav Hospital',
   tagline: 'Caring for every stage of life',
-  heroHeadline: 'Caring for every stage of life.',
-  heroSupporting: 'Compassionate care for every chapter of life.',
+  heroHeadline: 'Specialist care for every stage of life.',
+  heroSupporting:
+    'Direct consultant care across obstetrics & gynaecology, minimally invasive surgery, critical care, geriatric medicine, and pain & palliative care in Kalaburagi.',
   address:
     '1st Floor, Old Jewargi Road, beside Chincholi Eye Hospital, Kalaburagi, Karnataka, India.',
   landmark: '1st Floor, Old Jewargi Road, beside Chincholi Eye Hospital',

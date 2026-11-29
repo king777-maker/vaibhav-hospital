@@ -1,4 +1,5 @@
 import { ArrowRightIcon, PhoneIcon } from '@heroicons/react/20/solid';
+import { DoctorPortrait } from '../components/DoctorPortrait';
 import { DOCTORS, HOSPITAL_INFO, PHILOSOPHY_STAGES } from '../data/hospital';
 import { Link } from '../router';
 
@@ -109,34 +110,18 @@ export function AboutPage() {
             </Link>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-2">
+          <div className="mt-8 grid grid-cols-1 gap-10 border-t border-[var(--color-border-subtle)] pt-8 md:grid-cols-2">
             {DOCTORS.map((doc) => (
               <div
                 key={doc.id}
-                className="flex flex-col items-start gap-6 rounded-2xl border border-[var(--color-border-subtle)] bg-white p-6 sm:flex-row sm:items-center"
+                className="flex flex-col items-start gap-6 sm:flex-row sm:items-center"
               >
-                <picture
-                  className="w-28 shrink-0 overflow-hidden rounded-xl bg-[var(--portrait-frame-bg)]"
-                  style={{ aspectRatio: `${doc.imageWidth} / ${doc.imageHeight}` }}
-                >
-                  <source
-                    srcSet={`${doc.imageAvif480} 600w, ${doc.imageAvif} 1100w`}
-                    sizes="112px"
-                    type="image/avif"
-                  />
-                  <source
-                    srcSet={`${doc.imageWebp480} 600w, ${doc.imageWebp} 1100w`}
-                    sizes="112px"
-                    type="image/webp"
-                  />
-                  <img
-                    src={doc.imagePng}
-                    alt={doc.name}
-                    width={doc.imageWidth}
-                    height={doc.imageHeight}
-                    className="block h-auto w-full object-cover object-top"
-                  />
-                </picture>
+                <DoctorPortrait
+                  doctor={doc}
+                  compact
+                  sizes="112px"
+                  className="w-28 shrink-0"
+                />
                 <div>
                   <h3 className="font-display text-xl font-semibold text-[var(--color-ink-primary)]">
                     {doc.name}
