@@ -75,7 +75,10 @@ export function OrbitalHealthcareEcosystem({ sectionRef }: OrbitalHealthcareEcos
   const spokeRefs = useRef<(SVGLineElement | null)[]>([]);
   const leaveTimerRef = useRef<number | null>(null);
 
-  const [stageWidth, setStageWidth] = useState<number>(540);
+  const [stageWidth, setStageWidth] = useState<number>(() => {
+    if (typeof window === 'undefined') return 540;
+    return window.innerWidth < 640 ? Math.max(284, window.innerWidth - 32) : 540;
+  });
   const [hoveredSlug, setHoveredSlug] = useState<ServiceSlug | null>(null);
   const [lockedSlug, setLockedSlug] = useState<ServiceSlug | null>(null);
   const [userPaused, setUserPaused] = useState<boolean>(false);
@@ -120,23 +123,17 @@ export function OrbitalHealthcareEcosystem({ sectionRef }: OrbitalHealthcareEcos
     });
   };
 
-  // Measure container cleanly outside animation frames
+  // Measure container cleanly outside animation frames without forced boot reflow
   useEffect(() => {
     const el = wrapperRef.current;
-    if (!el) return;
+    if (!el || typeof ResizeObserver === 'undefined') return;
 
-    const updateSize = (w: number) => {
-      if (w > 0) {
-        setStageWidth(w);
-      }
-    };
-
-    updateSize(el.clientWidth);
-
-    if (typeof ResizeObserver === 'undefined') return;
     const ro = new ResizeObserver((entries) => {
       for (const entry of entries) {
-        updateSize(entry.contentRect.width);
+        const nextWidth = Math.round(entry.contentRect.width);
+        if (nextWidth > 0) {
+          setStageWidth((prev) => (Math.abs(prev - nextWidth) >= 4 ? nextWidth : prev));
+        }
       }
     });
     ro.observe(el);
@@ -144,9 +141,11 @@ export function OrbitalHealthcareEcosystem({ sectionRef }: OrbitalHealthcareEcos
     return () => ro.disconnect();
   }, []);
 
-  // Reposition static/paused orbs whenever responsive dimensions update
+  // Reposition orbs strictly after GSAP takes control
   useEffect(() => {
-    syncOrbPositions();
+    if (hasEnteredRef.current) {
+      syncOrbPositions();
+    }
   }, [metrics]);
 
   // Helper to coordinate timeline play/pause state across hover, click-lock, manual pause, visibility & viewport
@@ -191,7 +190,7 @@ export function OrbitalHealthcareEcosystem({ sectionRef }: OrbitalHealthcareEcos
     }
   };
 
-  // Initialize GSAP scroll entrance + continuous 28s orbital timeline with complete cleanup
+  // Defer GSAP setup until the section approaches the viewport so page boot stays fast
   useEffect(() => {
     const container = sectionRef.current;
     const stage = stageRef.current;
@@ -203,206 +202,219 @@ export function OrbitalHealthcareEcosystem({ sectionRef }: OrbitalHealthcareEcos
     };
     motionQuery.addEventListener('change', handleMotionChange);
 
-    const ctx = gsap.context(() => {
-      // Anchor each orb's transform origin at center (-50%, -50%) before setting orbital offset
-      orbRefs.current.forEach((btn) => {
-        if (btn) gsap.set(btn, { xPercent: -50, yPercent: -50 });
-      });
-      syncOrbPositions();
-
-      if (motionQuery.matches) {
-        hasEnteredRef.current = true;
-        return;
-      }
-
-      const period = window.innerWidth < 640 ? 40 : 28;
-      const orbitTl = gsap.timeline({ paused: true, repeat: -1 });
-      orbitTl
-        .to(
-          orbitAngleRef.current,
-          {
-            theta: Math.PI * 2,
-            duration: period,
-            ease: 'none',
-            onUpdate: syncOrbPositions,
-          },
-          0
-        )
-        .to(
-          spokesGroupRef.current,
-          {
-            rotation: 360,
-            duration: period,
-            ease: 'none',
-            svgOrigin: '300 300',
-          },
-          0
-        );
-
-      orbitTlRef.current = orbitTl;
-
-      const ringsDraw = gsap.utils.toArray<SVGElement>('[data-orbit-ring-draw]', stage);
-      const ringsFade = gsap.utils.toArray<SVGElement>('[data-orbit-ring-fade]', stage);
-      const spokes = spokeRefs.current.filter((el): el is SVGLineElement => Boolean(el));
-      const orbs = orbRefs.current.filter((el): el is HTMLButtonElement => Boolean(el));
-      const rightCopy = gsap.utils.toArray<HTMLElement>('[data-about-reveal]', container);
-
-      const startOrbitAfterEntrance = () => {
-        hasEnteredRef.current = true;
-        syncOrbitPlayback(false);
-      };
-
-      const entranceTl = gsap.timeline({
-        paused: true,
-        onComplete: startOrbitAfterEntrance,
-      });
-
-      // 0.0 - 0.4s: Reveal stationary central hospital logo
-      if (logoRef.current) {
-        entranceTl.fromTo(
-          logoRef.current,
-          { scale: 0.9, opacity: 0 },
-          {
-            scale: 1,
-            opacity: 1,
-            duration: 0.4,
-            ease: MOTION_TOKENS.ease.out,
-            clearProps: 'transform,opacity',
-          },
-          0
-        );
-      }
-
-      // 0.1 - 0.8s: Synchronized right-side content entrance (never delays readability)
-      if (rightCopy.length) {
-        entranceTl.fromTo(
-          rightCopy,
-          { y: MOTION_TOKENS.distance.md, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: MOTION_TOKENS.duration.base,
-            stagger: MOTION_TOKENS.stagger.base,
-            ease: MOTION_TOKENS.ease.out,
-            clearProps: 'transform,opacity',
-          },
-          0.1
-        );
-      }
-
-      // 0.2 - 0.8s: Draw concentric orbital tracks
-      if (ringsDraw.length) {
-        entranceTl.fromTo(
-          ringsDraw,
-          { strokeDasharray: 1, strokeDashoffset: 1, opacity: 0.2 },
-          {
-            strokeDashoffset: 0,
-            opacity: 1,
-            duration: 0.6,
-            stagger: 0.08,
-            ease: MOTION_TOKENS.ease.inOut,
-          },
-          0.2
-        );
-      }
-
-      if (ringsFade.length) {
-        entranceTl.fromTo(
-          ringsFade,
-          { opacity: 0, scale: 0.94, svgOrigin: '300 300' },
-          {
-            opacity: 1,
-            scale: 1,
-            duration: 0.6,
-            ease: MOTION_TOKENS.ease.out,
-            clearProps: 'transform',
-          },
-          0.22
-        );
-      }
-
-      // 0.5 - 1.2s: Sequential reveal of the four specialty orbs
-      if (orbs.length) {
-        entranceTl.fromTo(
-          orbs,
-          { scale: 0.8, opacity: 0 },
-          {
-            scale: 1,
-            opacity: 1,
-            duration: 0.4,
-            stagger: 0.1,
-            ease: MOTION_TOKENS.ease.out,
-            clearProps: 'opacity',
-          },
-          0.5
-        );
-      }
-
-      // 0.8 - 1.4s: Reveal connecting radial spokes sequentially
-      if (spokes.length) {
-        entranceTl.fromTo(
-          spokes,
-          { strokeDasharray: 1, strokeDashoffset: 1, opacity: 0 },
-          {
-            strokeDashoffset: 0,
-            opacity: 1,
-            duration: 0.42,
-            stagger: 0.06,
-            ease: MOTION_TOKENS.ease.inOut,
-          },
-          0.8
-        );
-      }
-
-      // Guarantee 1.4s minimum cue mark before continuous revolution starts
-      entranceTl.to({}, { duration: 0.05 }, 1.35);
-
-      const enterObserver = new IntersectionObserver(
-        (entries) => {
-          if (entries.some((e) => e.isIntersecting)) {
-            enterObserver.disconnect();
-            isInViewRef.current = true;
-            entranceTl.play(0);
-          }
-        },
-        { threshold: 0.15 }
-      );
-      enterObserver.observe(container);
-
-      const presenceObserver = new IntersectionObserver(
-        (entries) => {
-          isInViewRef.current = entries.some((e) => e.isIntersecting);
-          syncOrbitPlayback(true);
-        },
-        { threshold: 0.02 }
-      );
-      presenceObserver.observe(container);
-
-      const handleVisibility = () => {
-        syncOrbitPlayback(false);
-      };
-      document.addEventListener('visibilitychange', handleVisibility);
-
+    if (motionQuery.matches) {
+      hasEnteredRef.current = true;
       return () => {
-        enterObserver.disconnect();
-        presenceObserver.disconnect();
-        document.removeEventListener('visibilitychange', handleVisibility);
+        motionQuery.removeEventListener('change', handleMotionChange);
       };
-    }, container);
+    }
+
+    let cancelled = false;
+    let ctx: gsap.Context | undefined;
+    let cleanupListeners: (() => void) | undefined;
+
+    const initMotionSystem = () => {
+      if (cancelled || !sectionRef.current || !stageRef.current) return;
+
+      ctx = gsap.context(() => {
+        // Anchor each orb's transform origin at center (-50%, -50%) before setting orbital offset
+        orbRefs.current.forEach((btn) => {
+          if (btn) gsap.set(btn, { xPercent: -50, yPercent: -50 });
+        });
+        syncOrbPositions();
+
+        const period = window.innerWidth < 640 ? 40 : 28;
+        const orbitTl = gsap.timeline({ paused: true, repeat: -1 });
+        orbitTl
+          .to(
+            orbitAngleRef.current,
+            {
+              theta: Math.PI * 2,
+              duration: period,
+              ease: 'none',
+              onUpdate: syncOrbPositions,
+            },
+            0
+          )
+          .to(
+            spokesGroupRef.current,
+            {
+              rotation: 360,
+              duration: period,
+              ease: 'none',
+              svgOrigin: '300 300',
+            },
+            0
+          );
+
+        orbitTlRef.current = orbitTl;
+
+        const ringsDraw = gsap.utils.toArray<SVGElement>('[data-orbit-ring-draw]', stage);
+        const ringsFade = gsap.utils.toArray<SVGElement>('[data-orbit-ring-fade]', stage);
+        const spokes = spokeRefs.current.filter((el): el is SVGLineElement => Boolean(el));
+        const orbs = orbRefs.current.filter((el): el is HTMLButtonElement => Boolean(el));
+        const rightCopy = gsap.utils.toArray<HTMLElement>('[data-about-reveal]', container);
+
+        const startOrbitAfterEntrance = () => {
+          hasEnteredRef.current = true;
+          syncOrbitPlayback(false);
+        };
+
+        const entranceTl = gsap.timeline({
+          onComplete: startOrbitAfterEntrance,
+        });
+
+        // 0.0 - 0.4s: Reveal stationary central hospital logo
+        if (logoRef.current) {
+          entranceTl.fromTo(
+            logoRef.current,
+            { scale: 0.9, opacity: 0 },
+            {
+              scale: 1,
+              opacity: 1,
+              duration: 0.4,
+              ease: MOTION_TOKENS.ease.out,
+              clearProps: 'transform,opacity',
+            },
+            0
+          );
+        }
+
+        // 0.1 - 0.8s: Synchronized right-side content entrance (never delays readability)
+        if (rightCopy.length) {
+          entranceTl.fromTo(
+            rightCopy,
+            { y: MOTION_TOKENS.distance.md, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: MOTION_TOKENS.duration.base,
+              stagger: MOTION_TOKENS.stagger.base,
+              ease: MOTION_TOKENS.ease.out,
+              clearProps: 'transform,opacity',
+            },
+            0.1
+          );
+        }
+
+        // 0.2 - 0.8s: Draw concentric orbital tracks
+        if (ringsDraw.length) {
+          entranceTl.fromTo(
+            ringsDraw,
+            { strokeDasharray: 1, strokeDashoffset: 1, opacity: 0.2 },
+            {
+              strokeDashoffset: 0,
+              opacity: 1,
+              duration: 0.6,
+              stagger: 0.08,
+              ease: MOTION_TOKENS.ease.inOut,
+            },
+            0.2
+          );
+        }
+
+        if (ringsFade.length) {
+          entranceTl.fromTo(
+            ringsFade,
+            { opacity: 0, scale: 0.94, svgOrigin: '300 300' },
+            {
+              opacity: 1,
+              scale: 1,
+              duration: 0.6,
+              ease: MOTION_TOKENS.ease.out,
+              clearProps: 'transform',
+            },
+            0.22
+          );
+        }
+
+        // 0.5 - 1.2s: Sequential reveal of the four specialty orbs
+        if (orbs.length) {
+          entranceTl.fromTo(
+            orbs,
+            { scale: 0.8, opacity: 0 },
+            {
+              scale: 1,
+              opacity: 1,
+              duration: 0.4,
+              stagger: 0.1,
+              ease: MOTION_TOKENS.ease.out,
+              clearProps: 'opacity',
+            },
+            0.5
+          );
+        }
+
+        // 0.8 - 1.4s: Reveal connecting radial spokes sequentially
+        if (spokes.length) {
+          entranceTl.fromTo(
+            spokes,
+            { strokeDasharray: 1, strokeDashoffset: 1, opacity: 0 },
+            {
+              strokeDashoffset: 0,
+              opacity: 1,
+              duration: 0.42,
+              stagger: 0.06,
+              ease: MOTION_TOKENS.ease.inOut,
+            },
+            0.8
+          );
+        }
+
+        // Guarantee 1.4s minimum cue mark before continuous revolution starts
+        entranceTl.to({}, { duration: 0.05 }, 1.35);
+
+        const presenceObserver = new IntersectionObserver(
+          (entries) => {
+            isInViewRef.current = entries.some((e) => e.isIntersecting);
+            syncOrbitPlayback(true);
+          },
+          { threshold: 0.02 }
+        );
+        presenceObserver.observe(container);
+
+        const handleVisibility = () => {
+          syncOrbitPlayback(false);
+        };
+        document.addEventListener('visibilitychange', handleVisibility);
+
+        cleanupListeners = () => {
+          presenceObserver.disconnect();
+          document.removeEventListener('visibilitychange', handleVisibility);
+        };
+      }, container);
+    };
+
+    const enterObserver = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          enterObserver.disconnect();
+          isInViewRef.current = true;
+          initMotionSystem();
+        }
+      },
+      { threshold: 0.12 }
+    );
+    enterObserver.observe(container);
 
     return () => {
+      cancelled = true;
       motionQuery.removeEventListener('change', handleMotionChange);
+      enterObserver.disconnect();
+      cleanupListeners?.();
       if (leaveTimerRef.current !== null) {
         window.clearTimeout(leaveTimerRef.current);
       }
-      ctx.revert();
+      ctx?.revert();
       orbitTlRef.current = null;
+      hasEnteredRef.current = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isReducedMotion]);
 
   // Coordinate orb scale, emphasis, and playback on interaction changes
   useEffect(() => {
+    if (!hasEnteredRef.current) return;
     syncOrbitPlayback(true);
 
     if (isReducedMotion) return;
@@ -588,6 +600,8 @@ export function OrbitalHealthcareEcosystem({ sectionRef }: OrbitalHealthcareEcos
         {SERVICES.map((svc, idx) => {
           const labels = ORB_LABELS[svc.slug];
           const isSelected = activeSlug === svc.slug;
+          const initX = Math.round(metrics.radius * Math.cos(BASE_ANGLES[idx]));
+          const initY = Math.round(metrics.radius * Math.sin(BASE_ANGLES[idx]));
 
           return (
             <button
@@ -613,6 +627,7 @@ export function OrbitalHealthcareEcosystem({ sectionRef }: OrbitalHealthcareEcos
               style={{
                 width: `${metrics.orb}px`,
                 height: `${metrics.orb}px`,
+                transform: `translate3d(calc(-50% + ${initX}px), calc(-50% + ${initY}px), 0)`,
               }}
               className={`group absolute top-1/2 left-1/2 z-20 flex cursor-pointer flex-col items-center justify-center rounded-full border p-1.5 text-center shadow-[var(--vh-shadow-card)] transition-[border-color,background-color,box-shadow] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus-ring)] ${
                 isSelected
