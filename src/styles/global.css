@@ -1,0 +1,185 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+@layer base {
+  :root {
+    color-scheme: light;
+    accent-color: var(--vh-teal-600);
+  }
+
+  html {
+    font-family: var(--vh-font-sans);
+    background-color: var(--color-bg-canvas);
+    color: var(--color-ink-primary);
+    scroll-behavior: smooth;
+    /* Keep focused elements clear of the sticky header (WCAG 2.4.11) */
+    scroll-padding-top: 5.5rem;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+
+    --scrollbar-thumb: var(--vh-slate-600);
+    --scrollbar-track: var(--vh-offwhite-50);
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    scrollbar-width: auto;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--color-bg-canvas);
+    color: var(--color-ink-primary);
+    overflow-x: clip;
+    font-size-adjust: from-font;
+    font-feature-settings: "kern" 1, "liga" 1;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p,
+  li {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: var(--vh-teal-400);
+    color: var(--vh-navy-950);
+  }
+
+  :focus-visible {
+    outline: 2.5px solid var(--color-focus-ring);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  main:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  @media (prefers-contrast: more) {
+    html {
+      --scrollbar-thumb: #000000;
+      --scrollbar-track: #ffffff;
+    }
+  }
+
+  /* Legacy WebKit fallback scoped so standard scrollbar-color is never suppressed */
+  @supports not (scrollbar-color: auto) {
+    html {
+      scrollbar-width: auto;
+    }
+
+    ::-webkit-scrollbar {
+      width: 12px;
+      height: 12px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--scrollbar-track);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--scrollbar-thumb);
+      border-radius: 9999px;
+      border: 2px solid var(--scrollbar-track);
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--vh-teal-600);
+    }
+  }
+}
+
+.font-display {
+  font-family: var(--vh-font-display);
+  font-size-adjust: from-font;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Organic canopy frame for the authentic doctors portrait */
+.portrait-canopy-frame {
+  border-radius: 42% 42% 24px 24px / 32% 32% 24px 24px;
+  background-color: var(--portrait-frame-bg);
+  border: 1px solid var(--portrait-frame-border);
+  box-shadow: var(--vh-shadow-soft);
+}
+
+@media (max-width: 767px) {
+  .portrait-canopy-frame {
+    border-radius: 34% 34% 16px 16px / 26% 26% 16px 16px;
+  }
+}
+
+/* Individual portrait arch for doctor showcase */
+.doctor-arch-frame {
+  border-radius: 48% 48% 16px 16px / 34% 34% 16px 16px;
+  background-color: var(--portrait-frame-bg);
+  border: 1px solid var(--color-border-subtle);
+  box-shadow: var(--vh-shadow-card);
+}
+
+/* Editorial underline hover transition */
+.editorial-link {
+  position: relative;
+  text-decoration: none;
+  text-underline-offset: 4px;
+}
+
+.editorial-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 1.5px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform var(--vh-duration-base) var(--vh-ease-editorial);
+}
+
+.editorial-link:hover::after,
+.editorial-link:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  background: var(--vh-navy-950);
+  color: var(--vh-white);
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--vh-radius-pill);
+  font-weight: 600;
+  font-size: 0.875rem;
+  transition: top 150ms ease;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .editorial-link::after {
+    transition: none;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
