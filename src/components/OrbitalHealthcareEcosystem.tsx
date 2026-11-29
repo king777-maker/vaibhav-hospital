@@ -88,6 +88,7 @@ export function OrbitalHealthcareEcosystem({ sectionRef }: OrbitalHealthcareEcos
   const orbitAngleRef = useRef<{ theta: number }>({ theta: 0 });
   const metricsRef = useRef<OrbitMetrics>(computeOrbitMetrics(540));
   const hasEnteredRef = useRef<boolean>(false);
+  const gsapActiveRef = useRef<boolean>(false);
   const isInViewRef = useRef<boolean>(false);
   const userPausedRef = useRef<boolean>(false);
   const activeSlugRef = useRef<ServiceSlug | null>(null);
@@ -143,7 +144,7 @@ export function OrbitalHealthcareEcosystem({ sectionRef }: OrbitalHealthcareEcos
 
   // Reposition orbs strictly after GSAP takes control
   useEffect(() => {
-    if (hasEnteredRef.current) {
+    if (gsapActiveRef.current) {
       syncOrbPositions();
     }
   }, [metrics]);
@@ -204,6 +205,7 @@ export function OrbitalHealthcareEcosystem({ sectionRef }: OrbitalHealthcareEcos
 
     if (motionQuery.matches) {
       hasEnteredRef.current = true;
+      gsapActiveRef.current = false;
       return () => {
         motionQuery.removeEventListener('change', handleMotionChange);
       };
@@ -216,6 +218,7 @@ export function OrbitalHealthcareEcosystem({ sectionRef }: OrbitalHealthcareEcos
     const initMotionSystem = () => {
       if (cancelled || !sectionRef.current || !stageRef.current) return;
 
+      gsapActiveRef.current = true;
       ctx = gsap.context(() => {
         syncOrbPositions();
 
@@ -404,6 +407,7 @@ export function OrbitalHealthcareEcosystem({ sectionRef }: OrbitalHealthcareEcos
       ctx?.revert();
       orbitTlRef.current = null;
       hasEnteredRef.current = false;
+      gsapActiveRef.current = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isReducedMotion]);
@@ -623,9 +627,11 @@ export function OrbitalHealthcareEcosystem({ sectionRef }: OrbitalHealthcareEcos
               style={{
                 width: `${metrics.orb}px`,
                 height: `${metrics.orb}px`,
+                marginLeft: `-${metrics.orb / 2}px`,
+                marginTop: `-${metrics.orb / 2}px`,
                 transform: `translate3d(${initX}px, ${initY}px, 0)`,
               }}
-              className={`group absolute top-1/2 left-1/2 z-20 flex -translate-x-1/2 -translate-y-1/2 cursor-pointer flex-col items-center justify-center rounded-full border p-1.5 text-center shadow-[var(--vh-shadow-card)] transition-[border-color,background-color,box-shadow] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus-ring)] ${
+              className={`group absolute top-1/2 left-1/2 z-20 flex cursor-pointer flex-col items-center justify-center rounded-full border p-1.5 text-center shadow-[var(--vh-shadow-card)] transition-[border-color,background-color,box-shadow] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus-ring)] ${
                 isSelected
                   ? 'border-[var(--vh-gold-400)] bg-white shadow-[0_14px_32px_-12px_rgba(14,32,77,0.22)]'
                   : 'border-[var(--vh-teal-400)] bg-[var(--vh-mint-50)] hover:border-[var(--vh-gold-400)] hover:bg-white'
