@@ -65,7 +65,7 @@ export function DpdpPolicyPage() {
               >
                 {HOSPITAL_INFO.phoneDisplay}
               </a>
-              ) or in person at {HOSPITAL_INFO.address}. Any information shared during clinical care
+              ) or in person at {HOSPITAL_INFO.address} Any information shared during clinical care
               or desk registration is handled confidentially for healthcare delivery in accordance
               with applicable medical and statutory standards.
             </p>
