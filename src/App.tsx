@@ -10,6 +10,7 @@ import { AboutPage } from './pages/AboutPage';
 import { AppointmentsPage } from './pages/AppointmentsPage';
 import { ContactPage } from './pages/ContactPage';
 import { DoctorsPage } from './pages/DoctorsPage';
+import { DpdpPolicyPage } from './pages/DpdpPolicyPage';
 import { HomePage } from './pages/HomePage';
 import { PrivacyPage } from './pages/PrivacyPage';
 import { ServiceDetailPage } from './pages/ServiceDetailPage';
@@ -52,6 +53,8 @@ function updateDocumentMeta(path: string) {
     title = `Contact Us | ${HOSPITAL_INFO.name} | Kalaburagi`;
   } else if (path === '/privacy') {
     title = `Privacy Notice | ${HOSPITAL_INFO.name}`;
+  } else if (path === '/dpdp-policy') {
+    title = `DPDP Policy | ${HOSPITAL_INFO.name} | Kalaburagi`;
   }
 
   document.title = title;
@@ -238,6 +241,7 @@ function AppShell() {
     if (path === '/appointments') return <AppointmentsPage />;
     if (path === '/contact') return <ContactPage />;
     if (path === '/privacy') return <PrivacyPage />;
+    if (path === '/dpdp-policy') return <DpdpPolicyPage />;
     return <HomePage />;
   };
 

@@ -129,13 +129,15 @@ export function FooterSection() {
             &copy; {currentYear} {HOSPITAL_INFO.name}, Kalaburagi. All rights reserved.
           </p>
           <div className="flex flex-wrap items-center gap-4">
-            <Link to="/privacy" className="hover:text-white">
+            <Link to="/privacy" className="inline-flex min-h-[36px] items-center hover:text-white">
               Privacy Notice
             </Link>
             <span className="text-white/25" aria-hidden="true">
               |
             </span>
-            <span>Information sourced from supplied hospital profile</span>
+            <Link to="/dpdp-policy" className="inline-flex min-h-[36px] items-center hover:text-white">
+              DPDP Policy
+            </Link>
           </div>
         </div>
       </div>
